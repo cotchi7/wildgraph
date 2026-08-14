@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WILDGRAPH — Visual Explainer Studio</title>
+<meta name="description" content="Turn wildlife facts into cinematic explainer graphics for NatureDecoded.">
+<meta name="google-site-verification" content="Oz2WX6sXsziXQHpTSRk4EIbSyDUX3nTr21r2CmMws3o" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#070a09;--panel:#0d1210;--panel2:#121915;--line:#27312c;
+  --text:#edf3ef;--muted:#84918a;--lime:#d8ff62;--lime2:#a9d642;--rec:#ff4d4d;
+  --display:'Bebas Neue',Manrope,sans-serif;--ui:'Manrope',sans-serif;
+  --body:'Inter',Arial,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 72% -10%,#30431e 0,#0b100d 27%,#070a09 62%);color:var(--text);font-family:var(--body)}
+button,input,select{font-family:inherit}
+::selection{background:var(--lime);color:#0b100d}
+
+/* ---- layout shell ---- */
+.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
+.side{border-right:1px solid var(--line);background:#080c0a;padding:25px 16px;position:relative;display:flex;flex-direction:column}
+.logo{font:800 19px var(--ui);letter-spacing:.13em;margin:3px 10px 4px}.logo span{color:var(--lime)}
+.byline{font:600 10px var(--mono);letter-spacing:.08em;margin:0 10px 27px;text-transform:uppercase}
+.byline span{color:#e0b34d;background:linear-gradient(90deg,#f7d488,#c8952f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav{display:grid;gap:7px}
+.nav button{width:100%;border:0;background:transparent;color:#8f9b94;text-align:left;padding:12px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-family:var(--ui);font-weight:600}
+.nav button:hover,.nav button.active{background:#18201b;color:#fff}
+.nav button.active{position:relative}
+.nav button.active:before{content:"";display:inline-block;width:4px;height:16px;background:var(--lime);border-radius:3px;vertical-align:middle;margin-right:9px}
+.sidefoot{margin-top:auto;font-size:10px;color:#59645e;font-family:var(--mono);letter-spacing:.05em;padding:0 12px}
+
+main{padding:31px 36px;max-width:1450px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;gap:20px;flex-wrap:wrap}
+.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:10px;color:#7e8b84;font-family:var(--mono)}
+.title{font:800 32px var(--ui);margin:7px 0 4px}
+.sub{font-size:13px;color:var(--muted)}
+.topright{display:flex;align-items:center;gap:10px}
+.new{background:var(--lime);border:0;border-radius:10px;padding:12px 17px;font-weight:800;cursor:pointer;font-family:var(--ui)}
+
+/* ---- subscribe button (always visible) ---- */
+.sub-btn{display:flex;align-items:center;gap:9px;background:#ff3131;color:#fff;border:0;border-radius:10px;padding:11px 16px 11px 13px;font-weight:800;font-family:var(--ui);font-size:12.5px;cursor:pointer;text-decoration:none;box-shadow:0 8px 24px #ff313133;transition:.15s;letter-spacing:.02em}
+.sub-btn:hover{background:#ff4747;transform:translateY(-1px)}
+.sub-btn svg{width:17px;height:17px;flex:none}
+.sub-btn small{display:block;font-weight:600;opacity:.85;font-size:9px;font-family:var(--mono);letter-spacing:.03em}
+
+.view{display:none}
+.view.active{display:block}
+
+/* ---- builder ---- */
+.layout{display:grid;grid-template-columns:360px 1fr;gap:17px}
+.card{background:linear-gradient(180deg,#101612,#0b100e);border:1px solid var(--line);border-radius:15px;padding:18px}
+.card h3{font:700 15px var(--ui);margin:0 0 5px}
+.hint{font-size:11px;color:#707d76;margin-bottom:15px}
+.templates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpl{background:#111814;border:1px solid #26302b;color:#bdc8c1;border-radius:10px;padding:12px 9px;text-align:left;cursor:pointer;transition:.15s}
+.tpl:hover,.tpl.active{border-color:#65715a;background:#192219;color:#fff}
+.tpl b{display:block;font-size:12px;font-family:var(--ui)}
+.tpl span{display:block;font-size:10px;color:#707d76;margin-top:4px}
+.fields{margin-top:18px;display:grid;gap:10px}
+.field label{display:block;color:#7f8b84;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;font-family:var(--mono)}
+.field input,.field select{width:100%;background:#080c0a;border:1px solid #28322d;color:#e8eee9;border-radius:9px;padding:11px;outline:none}
+.field input:focus,.field select:focus{border-color:#65745b}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btnrow{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.primary,.ghost{padding:10px 13px;border-radius:9px;font-weight:700;cursor:pointer;font-family:var(--ui);border:0;font-size:12.5px}
+.primary{background:var(--lime);color:#10140c}
+.ghost{background:#141a16;color:#ccd5cf;border:1px solid var(--line)}
+
+.previewwrap{min-width:0}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.toolbar span{font-size:11px;color:#758179;font-family:var(--mono)}
+.ratio button{background:#101612;border:1px solid var(--line);color:#8e9a93;border-radius:7px;padding:6px 9px;margin-left:4px;font-size:10px;cursor:pointer}
+.ratio button.active{color:var(--lime);border-color:#55654d}
+
+.stage{background:#0b0f0d;border:1px solid var(--line);border-radius:15px;padding:20px;display:flex;justify-content:center}
+.canvas{width:min(100%,820px);aspect-ratio:16/9;border-radius:9px;overflow:hidden;position:relative;background:radial-gradient(circle at 65% 20%,#38482a 0,#172017 28%,#080c0a 74%);box-shadow:0 18px 60px #0008}
+.grain{position:absolute;inset:0;opacity:.1;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:5px 5px;pointer-events:none}
+
+/* viewfinder HUD — the signature element: trail-cam / night-optics framing */
+.bracket{position:absolute;width:22px;height:22px;border-color:#c6d0c877;opacity:.8}
+.bracket.tl{top:6%;left:5%;border-top:2px solid;border-left:2px solid}
+.bracket.tr{top:6%;right:5%;border-top:2px solid;border-right:2px solid}
+.bracket.bl{bottom:6%;left:5%;border-bottom:2px solid;border-left:2px solid}
+.bracket.br{bottom:6%;right:5%;border-bottom:2px solid;border-right:2px solid}
+.rec{position:absolute;top:6.5%;left:9%;display:flex;align-items:center;gap:6px;font:600 10px var(--mono);color:#e7ece8;letter-spacing:.08em}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--rec);animation:blink 1.1s infinite}
+.tcode{position:absolute;top:6.5%;right:9%;font:600 10px var(--mono);color:#c6d0c8;letter-spacing:.04em}
+@keyframes blink{50%{opacity:.15}}
+.vtag{position:absolute;top:13%;left:9%;font-size:9px;letter-spacing:.15em;color:#c6d0c8;border:1px solid #667263;border-radius:20px;padding:6px 8px;font-family:var(--mono)}
+.vtitle{position:absolute;left:7%;bottom:25%;font:400 clamp(40px,7.5vw,92px) var(--display);line-height:.82;letter-spacing:.01em}
+.vtitle span{color:var(--lime)}
+.vsub{position:absolute;left:7%;bottom:15%;color:#b3beb7;font-size:12px;font-family:var(--body)}
+.track{position:absolute;left:7%;right:7%;bottom:9%;height:6px;background:#354036;border-radius:8px;overflow:hidden}
+.track i{display:block;width:72%;height:100%;background:var(--lime)}
+.animal{position:absolute;right:9%;bottom:17%;font-size:92px;filter:grayscale(1);opacity:.9}
+.watermark{position:absolute;right:5%;top:6%;font-size:9px;letter-spacing:.18em;color:#fff5;transform:rotate(90deg);font-family:var(--mono)}
+
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px}
+.preset{border:1px solid var(--line);background:#101512;border-radius:10px;padding:12px;cursor:pointer}
+.preset:hover{border-color:#56634f}
+.preset b{font-size:11px;font-family:var(--ui)}
+.preset small{display:block;color:#6f7b74;font-size:9px;margin-top:4px}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px}
+.control{background:#0f1411;border:1px solid var(--line);border-radius:10px;padding:11px}
+.control label{font-size:9px;color:#748078;display:block;margin-bottom:7px;text-transform:uppercase;font-family:var(--mono)}
+.control input[type=range]{width:100%;accent-color:var(--lime)}
+.note{margin-top:12px;color:#68746d;font-size:10px;line-height:1.5}
+
+/* ---- template detail (premium) ---- */
+.detail-hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 78% 8%,#3b4d24 0,#101710 35%,#070a09 75%);padding:44px 42px;margin-bottom:22px}
+.detail-hero .grain{position:absolute;inset:0;opacity:.08;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:5px 5px;pointer-events:none}
+.detail-back{background:none;border:0;color:#8f9b94;font:600 11px var(--mono);letter-spacing:.06em;cursor:pointer;padding:0;margin-bottom:22px;display:inline-flex;align-items:center;gap:6px}
+.detail-back:hover{color:var(--lime)}
+.detail-eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.16em;color:#c6d0c8;text-transform:uppercase;border:1px solid #4a5a42;border-radius:20px;padding:7px 12px;position:relative;z-index:1}
+.detail-hero h1{position:relative;z-index:1;font:400 clamp(46px,7vw,104px) var(--display);line-height:.85;margin:22px 0 6px;letter-spacing:.005em}
+.detail-hero h1 span{color:var(--lime)}
+.detail-tagline{position:relative;z-index:1;font-size:15px;color:#c3ccc5;max-width:520px;line-height:1.6;margin-bottom:26px}
+.detail-cta{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+.detail-cta .primary{padding:14px 22px;font-size:13px;border-radius:11px}
+.detail-cta .ghost{padding:14px 20px;font-size:13px;border-radius:11px;text-decoration:none;display:inline-flex;align-items:center}
+.detail-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.detail-panel{background:linear-gradient(180deg,#101612,#0b100e);border:1px solid var(--line);border-radius:16px;padding:24px}
+.detail-panel h3{margin:0 0 12px;font:700 15px var(--ui)}
+.detail-panel p{font-size:12.5px;color:#a8b3ac;line-height:1.75;margin:0 0 14px}
+.detail-bullets{display:grid;gap:10px;margin-top:4px}
+.detail-bullet{display:flex;gap:10px;font-size:12.5px;color:#c3ccc5;line-height:1.6}
+.detail-bullet i{width:6px;height:6px;border-radius:50%;background:var(--lime);flex:none;margin-top:6px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.detail-tag{border:1px solid #2f3a33;border-radius:20px;padding:6px 11px;font-size:10px;color:#9aa59d;font-family:var(--mono)}
+.filmstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.frame{aspect-ratio:16/9;border-radius:9px;position:relative;overflow:hidden;border:1px solid var(--line);display:flex;align-items:flex-end;padding:8px}
+.frame b{font:400 22px var(--display);color:#fff;line-height:.85}
+.frame b span{color:var(--lime)}
+.frame small{position:absolute;top:6px;left:8px;font:600 7px var(--mono);letter-spacing:.08em;color:#c6d0c877;text-transform:uppercase}
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat-box{border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}
+.stat-box b{display:block;font:400 30px var(--display);color:var(--lime)}
+.stat-box span{font-size:9px;color:#7e8b84;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+
+/* ---- generic grid pages (scenes / templates / library) ---- */
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.gcard{background:linear-gradient(180deg,#101612,#0b100e);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column}
+.gthumb{aspect-ratio:16/9;background:radial-gradient(circle at 65% 20%,#38482a 0,#172017 28%,#080c0a 74%);position:relative;display:flex;align-items:flex-end;padding:14px}
+.gthumb b{font:400 clamp(22px,6vw,34px) var(--display);color:#fff;line-height:.85}
+.gthumb b span{color:var(--lime)}
+.gbody{padding:14px 15px 16px}
+.gbody h4{margin:0 0 4px;font:700 14px var(--ui)}
+.gbody p{margin:0 0 12px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.gbody .btnrow{margin-top:0}
+.empty{border:1px dashed var(--line);border-radius:15px;padding:40px 20px;text-align:center;color:#6f7b74}
+.empty b{color:#aeb8b1;display:block;margin-bottom:6px;font-family:var(--ui)}
+
+/* ---- guide page ---- */
+.steps{display:grid;gap:12px;max-width:760px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;background:linear-gradient(180deg,#101612,#0b100e);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step em{font-style:normal;font:400 30px var(--display);color:var(--lime)}
+.step h4{margin:2px 0 5px;font:700 14px var(--ui)}
+.step p{margin:0;font-size:12.5px;color:#a8b3ac;line-height:1.6}
+.step p b{color:#e8eee9}
+
+/* ---- settings ---- */
+.settings-grid{display:grid;gap:14px;max-width:520px}
+.srow{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#101612,#0b100e);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.srow div b{display:block;font:700 12.5px var(--ui)}
+.srow div span{font-size:10.5px;color:var(--muted)}
+.toggle{position:relative;width:42px;height:24px;background:#1c241f;border-radius:20px;cursor:pointer;flex:none}
+.toggle i{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#8f9b94;border-radius:50%;transition:.15s}
+.toggle.on{background:#2c3a26}.toggle.on i{left:21px;background:var(--lime)}
+.danger{color:#ff8b8b;border-color:#3a2323}
+
+@media(max-width:1000px){
+  .app{grid-template-columns:1fr}.side{display:none}
+  .layout{grid-template-columns:1fr}
+  .presets{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr 1fr}
+  main{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="logo">WILD<span>GRAPH</span></div>
+  <div class="byline">by <span>Salah N</span></div>
+  <div class="nav" id="nav">
+    <button class="active" data-view="builder">◈ Visual Builder</button>
+    <button data-view="scenes">▣ My Scenes</button>
+    <button data-view="templates">◌ Templates</button>
+    <button data-view="library">⬡ Species Library</button>
+    <button data-view="guide">▶ How I Make Videos</button>
+    <button data-view="settings">⚙ Settings</button>
+  </div>
+  <div class="sidefoot">VISUAL EXPLAINER STUDIO · V2<br>for @NatureDecoded-i5j</div>
+</aside>
+
+<main>
+  <div class="top">
+    <div>
+      <div class="eyebrow" id="eyebrow">Faceless wildlife documentary toolkit</div>
+      <div class="title" id="pagetitle">Explain it visually.</div>
+      <div class="sub" id="pagesub">Turn one fact into a cinematic graphic your audience understands instantly.</div>
+    </div>
+    <div class="topright">
+      <button class="new" id="newBtn" onclick="resetDemo()">＋ New scene</button>
+      <a class="sub-btn" href="https://www.youtube.com/@NatureDecoded-i5j?sub_confirmation=1" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"/></svg>
+        <span>Subscribe<small>@NatureDecoded-i5j</small></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= BUILDER ================= -->
+  <section class="view active" id="view-builder">
+    <div class="layout">
+      <section class="card">
+        <h3>Choose an explainer</h3><div class="hint">Pick the visual language that matches your fact — or <a href="#" onclick="showView('templates');return false" style="color:var(--lime);text-decoration:none">see the full detail for each mode →</a></div>
+        <div class="templates" id="tplPicker">
+          <button class="tpl active" data-mode="stat">📊<b>Statistic</b><span>Big number</span></button>
+          <button class="tpl" data-mode="compare">📏<b>Comparison</b><span>Scale & size</span></button>
+          <button class="tpl" data-mode="speed">⚡<b>Speed</b><span>Velocity</span></button>
+          <button class="tpl" data-mode="distance">📍<b>Distance</b><span>Route</span></button>
+          <button class="tpl" data-mode="timeline">⏱️<b>Timeline</b><span>Process</span></button>
+          <button class="tpl" data-mode="threat">⚠️<b>Threat</b><span>Impact</span></button>
+          <button class="tpl" data-mode="anatomy">🧬<b>Anatomy</b><span>Body system</span></button>
+          <button class="tpl" data-mode="food">🍖<b>Food Chain</b><span>Predator / prey</span></button>
+        </div>
+        <div class="fields">
+          <div class="field"><label>Subject</label><input id="subject" value="Cheetah" oninput="render()"></div>
+          <div class="row">
+            <div class="field"><label>Value</label><input id="value" value="100" oninput="render()"></div>
+            <div class="field"><label>Unit</label>
+              <select id="unit" onchange="render()">
+                <option>KM/H</option><option>KM</option><option>KG</option><option>°C</option><option>%</option><option>YEARS</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Caption</label><input id="caption" value="Top sprint speed — short bursts" oninput="render()"></div>
+          <div class="field"><label>Animal emoji</label><input id="animalEmoji" value="🐆" oninput="render()"></div>
+        </div>
+        <div class="btnrow">
+          <button class="primary" onclick="render()">Update visual</button>
+          <button class="ghost" onclick="document.getElementById('value').value='';render()">Clear value</button>
+          <button class="ghost" onclick="saveScene()">💾 Save scene</button>
+        </div>
+      </section>
+
+      <section class="previewwrap">
+        <div class="toolbar"><span>LIVE PREVIEW · CINEMATIC DOCUMENTARY</span>
+          <div class="ratio"><button class="active">16:9</button><button>9:16</button></div>
+        </div>
+        <div class="stage"><div class="canvas" id="canvas">
+          <div class="grain"></div>
+          <div class="bracket tl"></div><div class="bracket tr"></div><div class="bracket bl"></div><div class="bracket br"></div>
+          <div class="rec"><i></i>REC</div>
+          <div class="tcode" id="tcode">00:00:06:12</div>
+          <div class="vtag">WILDLIFE / EXPLAINER</div>
+          <div class="vtitle" id="vtitle">100 <span>KM/H</span></div>
+          <div class="vsub" id="vsub">Top sprint speed — short bursts</div>
+          <div class="track"><i></i></div>
+          <div class="animal" id="animalEmojiDisplay">🐆</div>
+          <div class="watermark">WILDGRAPH</div>
+        </div></div>
+        <div class="presets">
+          <div class="preset" onclick="styleCanvas('cinematic')"><b>Cinematic</b><small>Dark documentary</small></div>
+          <div class="preset" onclick="styleCanvas('science')"><b>Scientific</b><small>Clean research</small></div>
+          <div class="preset" onclick="styleCanvas('minimal')"><b>Minimal</b><small>Editorial</small></div>
+          <div class="preset" onclick="styleCanvas('impact')"><b>Impact</b><small>High retention</small></div>
+        </div>
+        <div class="controls">
+          <div class="control"><label>Number size</label><input type="range" min="35" max="95" value="78" oninput="document.getElementById('vtitle').style.fontSize=this.value+'px'"></div>
+          <div class="control"><label>Contrast</label><input type="range" min="50" max="100" value="85"></div>
+          <div class="control"><label>Animation</label><input type="range" min="0" max="100" value="70"></div>
+          <div class="control"><label>Duration</label><input type="range" min="2" max="15" value="6" oninput="updateTimecode(this.value)"></div>
+        </div>
+        <div class="note">Prototype note: factual values are user-entered. For production, verify sources before publishing scientific claims on NatureDecoded.</div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= MY SCENES ================= -->
+  <section class="view" id="view-scenes">
+    <div id="scenesGrid" class="grid3"></div>
+  </section>
+
+  <!-- ================= TEMPLATES ================= -->
+  <section class="view" id="view-templates">
+    <div class="hint" style="margin:-8px 0 16px">Click a template to open its full explainer detail.</div>
+    <div class="grid3" id="templatesGrid"></div>
+  </section>
+
+  <!-- ================= TEMPLATE DETAIL (premium) ================= -->
+  <section class="view" id="view-detail">
+    <button class="detail-back" onclick="showView('templates')">← Back to templates</button>
+    <div class="detail-hero" id="detailHero">
+      <div class="grain"></div>
+      <span class="detail-eyebrow" id="dEyebrow">📊 EXPLAINER MODE</span>
+      <h1 id="dTitle">Statistic</h1>
+      <div class="detail-tagline" id="dTagline"></div>
+      <div class="detail-cta">
+        <button class="primary" id="dUseBtn">Use this template →</button>
+        <a class="ghost" href="#" onclick="showView('library');return false">Browse matching facts</a>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-panel">
+        <h3>When to reach for it</h3>
+        <p id="dStory"></p>
+        <div class="detail-bullets" id="dBullets"></div>
+        <div class="detail-tags" id="dTags"></div>
+      </div>
+      <div class="detail-panel">
+        <h3>Look & feel across presets</h3>
+        <div class="hint" style="margin-bottom:0">Same fact, four moods — pick to match your video's tone.</div>
+        <div class="filmstrip" id="dFilmstrip"></div>
+        <div class="stat-strip" id="dStats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SPECIES LIBRARY ================= -->
+  <section class="view" id="view-library">
+    <div class="grid3" id="libraryGrid"></div>
+  </section>
+
+  <!-- ================= GUIDE ================= -->
+  <section class="view" id="view-guide">
+    <div class="steps">
+      <div class="step"><em>01</em><div><h4>Pull the raw material with NotebookLM</h4><p>Feed your sources into NotebookLM and generate the first draft script. It's fast, but on its own it reads <b>too explanatory</b> — like an article, not a video.</p></div></div>
+      <div class="step"><em>02</em><div><h4>Rewrite the hook for retention</h4><p>Run the draft through a hook-rewrite pass: open on the most surprising fact, cut the throat-clearing, and write short punchy lines built for someone who can skip in 2 seconds.</p></div></div>
+      <div class="step"><em>03</em><div><h4>Pull out the 3–5 "visual" facts</h4><p>Mark every line that is a <b>number, comparison, speed, distance or timeline</b> — those are the moments that need a graphic instead of just narration.</p></div></div>
+      <div class="step"><em>04</em><div><h4>Build each fact in WILDGRAPH</h4><p>For each marked fact, pick the matching explainer mode here, fill in subject / value / caption, and choose the preset that matches the video's tone (Cinematic for narrative, Impact for the hook, Scientific for deep-dive).</p></div></div>
+      <div class="step"><em>05</em><div><h4>Save, export, cut into the edit</h4><p>Save the scene, drop the graphic into your edit at the matching timestamp, and keep going until every marked fact has its explainer.</p></div></div>
+      <div class="step"><em>06</em><div><h4>Publish to NatureDecoded</h4><p>Upload, and point viewers back with a subscribe card — the button in the header of this app links straight to the channel.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="view" id="view-settings">
+    <div class="settings-grid">
+      <div class="srow"><div><b>Default preset</b><span>Applied to every new scene</span></div>
+        <select id="defaultPreset" onchange="saveSettings()">
+          <option value="cinematic">Cinematic</option><option value="science">Scientific</option><option value="minimal">Minimal</option><option value="impact">Impact</option>
+        </select>
+      </div>
+      <div class="srow"><div><b>Autoplay animation</b><span>Blink the REC dot and run the timecode</span></div>
+        <div class="toggle on" id="animToggle" onclick="toggleAnim()"><i></i></div>
+      </div>
+      <div class="srow"><div><b>Channel</b><span>NatureDecoded</span></div>
+        <a class="ghost" style="text-decoration:none;padding:9px 12px" href="https://www.youtube.com/@NatureDecoded-i5j" target="_blank" rel="noopener">Open channel ↗</a>
+      </div>
+      <div class="srow danger"><div><b>Reset app data</b><span>Clears saved scenes & settings on this device</span></div>
+        <button class="ghost" onclick="resetAppData()">Reset</button>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+/* ---------------- state ---------------- */
+let mode='stat';
+const PAGES={
+  builder:{eyebrow:'Faceless wildlife documentary toolkit',title:'Explain it visually.',sub:'Turn one fact into a cinematic graphic your audience understands instantly.'},
+  scenes:{eyebrow:'Saved on this device',title:'My scenes.',sub:'Everything you saved from the builder, ready to reopen or drop into the edit.'},
+  templates:{eyebrow:'8 visual languages',title:'Templates.',sub:'Every explainer mode WILDGRAPH supports — pick one to start a scene.'},
+  library:{eyebrow:'Facts worth a graphic',title:'Species library.',sub:'A starter set of wildlife facts pre-mapped to the right explainer mode.'},
+  guide:{eyebrow:'From script to screen',title:'How I make these videos.',sub:'The actual pipeline: NotebookLM → hook rewrite → WILDGRAPH → edit → publish.'},
+  settings:{eyebrow:'Studio preferences',title:'Settings.',sub:'Defaults for new scenes, saved locally in this browser.'},
+  detail:{eyebrow:'',title:'',sub:''}
+};
+
+/* ---------------- nav ---------------- */
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  showView(b.dataset.view);
+});
+function showView(name){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const p=PAGES[name];
+  document.getElementById('eyebrow').textContent=p.eyebrow;
+  document.getElementById('pagetitle').textContent=p.title;
+  document.getElementById('pagesub').textContent=p.sub;
+  document.getElementById('newBtn').style.display = name==='builder' ? '' : 'none';
+  if(name==='scenes') renderScenesGrid();
+  if(name==='templates') renderTemplatesGrid();
+  if(name==='library') renderLibraryGrid();
+}
+
+/* ---------------- builder ---------------- */
+document.getElementById('tplPicker').addEventListener('click',e=>{
+  const b=e.target.closest('.tpl'); if(!b) return;
+  document.querySelectorAll('.tpl').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); mode=b.dataset.mode; render();
+});
+
+function render(){
+  let s=document.getElementById('subject').value||'Wildlife';
+  let v=document.getElementById('value').value||'—';
+  let u=document.getElementById('unit').value;
+  let c=document.getElementById('caption').value||'Wildlife fact';
+  let em=document.getElementById('animalEmoji').value||'🐾';
+  let title=v+' '+u;
+  document.getElementById('vtitle').innerHTML=title.replace(' ',' <span>')+(title.includes(' ')?'</span>':'');
+  document.getElementById('vsub').textContent=c+' · '+s;
+  document.getElementById('animalEmojiDisplay').textContent=em;
+}
+
+function styleCanvas(x){
+  const c=document.getElementById('canvas');
+  if(x==='science'){c.style.background='linear-gradient(145deg,#142019,#08100c)';c.style.filter='saturate(.85)'}
+  if(x==='minimal'){c.style.background='linear-gradient(145deg,#202521,#0b0d0c)';c.style.filter='saturate(.5)'}
+  if(x==='impact'){c.style.background='radial-gradient(circle at 65% 35%,#3b3a20,#0b0d0b 70%)';c.style.filter='contrast(1.12)'}
+  if(x==='cinematic'){c.style.background='radial-gradient(circle at 65% 20%,#38482a 0,#172017 28%,#080c0a 74%)';c.style.filter='none'}
+}
+
+function resetDemo(){
+  showView('builder');
+  document.getElementById('subject').value='Cheetah';
+  document.getElementById('value').value='100';
+  document.getElementById('unit').value='KM/H';
+  document.getElementById('caption').value='Top sprint speed — short bursts';
+  document.getElementById('animalEmoji').value='🐆';
+  document.querySelectorAll('.tpl').forEach(x=>x.classList.remove('active'));
+  document.querySelector('.tpl[data-mode="stat"]').classList.add('active');
+  mode='stat'; styleCanvas(getSettings().defaultPreset); render();
+}
+
+/* timecode ticker */
+let tcSeconds=0, animOn=true;
+function updateTimecode(dur){ /* just resets the on-screen duration reference, purely cosmetic */ }
+setInterval(()=>{
+  if(!animOn) return;
+  tcSeconds+=1/6;
+  const f=Math.floor((tcSeconds%1)*24), s=Math.floor(tcSeconds%60), m=Math.floor(tcSeconds/60);
+  const pad=n=>String(n).padStart(2,'0');
+  const el=document.getElementById('tcode'); if(el) el.textContent=`00:${pad(m)}:${pad(s)}:${pad(f)}`;
+},1000/6);
+
+/* ---------------- scenes (localStorage) ---------------- */
+function readScenes(){ try{return JSON.parse(localStorage.getItem('wg_scenes')||'[]')}catch(e){return []} }
+function writeScenes(arr){ localStorage.setItem('wg_scenes',JSON.stringify(arr)); }
+
+function saveScene(){
+  const scene={
+    id:Date.now(), mode,
+    subject:document.getElementById('subject').value,
+    value:document.getElementById('value').value,
+    unit:document.getElementById('unit').value,
+    caption:document.getElementById('caption').value,
+    emoji:document.getElementById('animalEmoji').value
+  };
+  const arr=readScenes(); arr.unshift(scene); writeScenes(arr);
+  alert('Scene saved — open "My Scenes" to find it.');
+}
+function deleteScene(id){ writeScenes(readScenes().filter(s=>s.id!==id)); renderScenesGrid(); }
+function loadScene(id){
+  const s=readScenes().find(s=>s.id===id); if(!s) return;
+  showView('builder');
+  document.getElementById('subject').value=s.subject;
+  document.getElementById('value').value=s.value;
+  document.getElementById('unit').value=s.unit;
+  document.getElementById('caption').value=s.caption;
+  document.getElementById('animalEmoji').value=s.emoji||'🐾';
+  document.querySelectorAll('.tpl').forEach(x=>x.classList.toggle('active',x.dataset.mode===s.mode));
+  mode=s.mode; render();
+}
+function renderScenesGrid(){
+  const grid=document.getElementById('scenesGrid'); const arr=readScenes();
+  if(!arr.length){ grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><b>No scenes saved yet</b>Build something in the Visual Builder, then hit "Save scene".</div>`; return; }
+  grid.innerHTML=arr.map(s=>`
+    <div class="gcard">
+      <div class="gthumb"><b>${s.value||'—'} <span>${s.unit}</span></b></div>
+      <div class="gbody">
+        <h4>${s.subject}</h4><p>${s.caption}</p>
+        <div class="btnrow">
+          <button class="primary" onclick="loadScene(${s.id})">Open</button>
+          <button class="ghost" onclick="deleteScene(${s.id})">Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------------- templates page ---------------- */
+const TEMPLATES=[
+  {mode:'stat',icon:'📊',name:'Statistic',desc:'One big number, one clean caption. Best for the single fact that should stop the scroll.',
+   v:'187',u:'YEARS',subject:'Greenland shark',caption:'Estimated lifespan',
+   tagline:'One number. Zero noise. The fact hits before the viewer can look away.',
+   story:'The statistic mode is your default weapon — use it whenever a single figure is more shocking than any sentence you could write around it. No comparison, no timeline, just the number doing all the work while your voiceover breathes.',
+   bullets:['Best opening hook for a video — drop it in the first 3 seconds','Works with any unit: years, kilograms, percent','Pairs well with the Impact preset for maximum contrast'],
+   tags:['#hook','#retention','#opener'],
+   stats:[{n:'2–4s',l:'ideal on-screen time'},{n:'1',l:'number per scene'},{n:'∞',l:'facts it fits'}]},
+  {mode:'compare',icon:'📏',name:'Comparison',desc:'Puts two scales side by side so size differences read instantly.',
+   v:'3',u:'KM',subject:'Blue whale',caption:'Longer than a heart could carry sound underwater',
+   tagline:'Scale is invisible in words. Comparison mode makes it physical.',
+   story:'Use comparison whenever the fact is really about relative size — an animal next to a building, a wingspan next to a runway. The brain trusts a side-by-side far more than an adjective like "huge".',
+   bullets:['Anchor the comparison to something the viewer already knows','Keep both objects on screen at the same time','Avoid stacking more than one comparison per scene'],
+   tags:['#scale','#visual-proof','#mid-video'],
+   stats:[{n:'2',l:'objects compared'},{n:'5–7s',l:'ideal on-screen time'},{n:'1:1',l:'clarity over accuracy'}]},
+  {mode:'speed',icon:'⚡',name:'Speed',desc:'Velocity-driven graphic — pairs well with a moving progress bar.',
+   v:'100',u:'KM/H',subject:'Cheetah',caption:'Top sprint speed — short bursts',
+   tagline:'Motion sells motion. Let the bar move before the animal does.',
+   story:'Speed mode is built around the progress track — it gives the eye something to follow even on a static frame, simulating momentum. Best used for chases, strikes, dives, anything with a burst of velocity.',
+   bullets:['Animate the track from 0 to full for the first watch','Combine with a whoosh sound cue in the edit','Round the number — precision reads slower, not faster'],
+   tags:['#motion','#chase','#high-energy'],
+   stats:[{n:'0→100',l:'bar animation'},{n:'3s',l:'ideal duration'},{n:'1',l:'unit shown'}]},
+  {mode:'distance',icon:'📍',name:'Distance',desc:'Route / migration framing for anything measured in kilometres travelled.',
+   v:'70000',u:'KM',subject:'Arctic tern',caption:'Round-trip migration, every single year',
+   tagline:'Distance mode turns a journey into a straight line the eye can travel.',
+   story:'Use it for migration, hunting range, or dive depth — any fact where the story is "how far". Pair the caption with a relatable equivalent (twice around the Earth) to make the raw kilometres land.',
+   bullets:['Add a real-world equivalent in the caption when you can','Great for closing a segment before a location cut','Works vertically too — flip to 9:16 for Shorts'],
+   tags:['#migration','#geography','#shorts-ready'],
+   stats:[{n:'1',l:'route per scene'},{n:'4–6s',l:'ideal duration'},{n:'9:16',l:'shorts compatible'}]},
+  {mode:'timeline',icon:'⏱️',name:'Timeline',desc:'Process or life-cycle framing — use when the fact is really a sequence.',
+   v:'60',u:'YEARS',subject:'Sea turtle',caption:'Age at first return to natal beach',
+   tagline:'Some facts aren\'t a number — they\'re a sequence. Show the steps.',
+   story:'Timeline mode is for life-cycles, hatch-to-adult processes, or anything with a "first this, then that" shape. It rewards patience — use it mid-video once the viewer is already hooked, not as the opener.',
+   bullets:['Break longer processes into 2–3 chained scenes','Use consistent iconography across every step','Never more than one process per video segment'],
+   tags:['#lifecycle','#process','#mid-video'],
+   stats:[{n:'2–3',l:'chained scenes'},{n:'5s',l:'per step'},{n:'1',l:'process per video'}]},
+  {mode:'threat',icon:'⚠️',name:'Threat',desc:'Impact framing for conservation and risk facts — keep it factual, cite sources.',
+   v:'50',u:'%',subject:'Coral reefs',caption:'Live coral lost since 1950, global average',
+   tagline:'The fact that makes viewers care enough to act — handle it with care.',
+   story:'Threat mode carries weight, so it earns trust only when it\'s accurate. Always verify the figure against a real source before publishing, and let the visual stay restrained — the number should do the emotional work, not the graphic.',
+   bullets:['Verify every figure against a cited source before export','Avoid stacking threat scenes back to back — space them out','Close on a note of agency, not just alarm'],
+   tags:['#conservation','#verify-sources','#closing'],
+   stats:[{n:'100%',l:'source-checked'},{n:'1',l:'per video max'},{n:'⚠️',l:'handle with care'}]},
+  {mode:'anatomy',icon:'🧬',name:'Anatomy',desc:'Body-system framing for the "how does that even work" facts.',
+   v:'9',u:'KG',subject:'Octopus',caption:'Brain matter is distributed through the arms',
+   tagline:'The "wait, what?" mode. For facts that break how a body should work.',
+   story:'Anatomy mode is your curiosity engine — reach for it when the fact is about a mechanism, a sense, or a body part doing something unexpected. It thrives paired with a close-up shot in the edit.',
+   bullets:['Best triggered by a "did you know" style caption','Cut to real close-up footage right after this scene','Keep the number secondary — the mechanism is the star'],
+   tags:['#curiosity','#mechanism','#close-up'],
+   stats:[{n:'1',l:'body system per scene'},{n:'4s',l:'ideal duration'},{n:'👁️',l:'pairs with close-ups'}]},
+  {mode:'food',icon:'🍖',name:'Food Chain',desc:'Predator / prey framing — good for closing a video on stakes.',
+   v:'45',u:'KG',subject:'Orca',caption:'Daily food intake while hunting seals',
+   tagline:'Stakes. Every good nature story needs a predator and a countdown.',
+   story:'Food chain mode frames the fact as a relationship — who eats whom, how much, how often. It\'s the natural closer for a hunting segment, right before you cut to the kill or the escape.',
+   bullets:['Save this mode for the back third of the video','Name both predator and prey in the caption','Follow immediately with the outcome in the edit'],
+   tags:['#predator','#stakes','#ending'],
+   stats:[{n:'2',l:'species named'},{n:'1',l:'per hunting segment'},{n:'🎬',l:'cut to outcome next'}]}
+];
+const TEMPLATES_BY_MODE=Object.fromEntries(TEMPLATES.map(t=>[t.mode,t]));
+
+function renderTemplatesGrid(){
+  document.getElementById('templatesGrid').innerHTML=TEMPLATES.map(t=>`
+    <div class="gcard" style="cursor:pointer" onclick="openDetail('${t.mode}')">
+      <div class="gthumb"><b>${t.v} <span>${t.u}</span></b></div>
+      <div class="gbody">
+        <h4>${t.icon} ${t.name}</h4><p>${t.desc}</p>
+        <div class="btnrow">
+          <button class="primary" onclick='event.stopPropagation();useTemplate(${JSON.stringify(t).replace(/'/g,"&apos;")})'>Use template</button>
+          <button class="ghost" onclick="event.stopPropagation();openDetail('${t.mode}')">Details →</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function useTemplate(t){
+  showView('builder');
+  document.getElementById('subject').value=t.subject;
+  document.getElementById('value').value=t.v;
+  document.getElementById('unit').value=t.u;
+  document.getElementById('caption').value=t.caption;
+  document.querySelectorAll('.tpl').forEach(x=>x.classList.toggle('active',x.dataset.mode===t.mode));
+  mode=t.mode; render();
+}
+
+/* ---------------- template detail (premium page) ---------------- */
+function openDetail(m){
+  const t=TEMPLATES_BY_MODE[m]; if(!t) return;
+  showView('detail');
+  document.getElementById('dEyebrow').textContent=t.icon+' '+t.name.toUpperCase()+' EXPLAINER';
+  document.getElementById('dTitle').innerHTML=t.name.replace(' ',' <span>')+(t.name.includes(' ')?'</span>':'');
+  document.getElementById('dTagline').textContent=t.tagline;
+  document.getElementById('dStory').textContent=t.story;
+  document.getElementById('dBullets').innerHTML=t.bullets.map(b=>`<div class="detail-bullet"><i></i>${b}</div>`).join('');
+  document.getElementById('dTags').innerHTML=t.tags.map(g=>`<span class="detail-tag">${g}</span>`).join('');
+  document.getElementById('dStats').innerHTML=t.stats.map(s=>`<div class="stat-box"><b>${s.n}</b><span>${s.l}</span></div>`).join('');
+  const presets=[['cinematic','CINEMATIC'],['science','SCIENTIFIC'],['minimal','MINIMAL'],['impact','IMPACT']];
+  const bg={cinematic:'radial-gradient(circle at 65% 20%,#38482a 0,#172017 28%,#080c0a 74%)',science:'linear-gradient(145deg,#142019,#08100c)',minimal:'linear-gradient(145deg,#202521,#0b0d0c)',impact:'radial-gradient(circle at 65% 35%,#3b3a20,#0b0d0b 70%)'};
+  document.getElementById('dFilmstrip').innerHTML=presets.map(p=>`
+    <div class="frame" style="background:${bg[p[0]]}"><small>${p[1]}</small><b>${t.v} <span>${t.u}</span></b></div>`).join('');
+  document.getElementById('dUseBtn').onclick=()=>useTemplate(t);
+}
+
+/* ---------------- species library ---------------- */
+const LIBRARY=[
+  {icon:'🐆',v:'100',u:'KM/H',subject:'Cheetah',caption:'Top sprint speed — short bursts',mode:'speed',emoji:'🐆'},
+  {icon:'🐋',v:'190',u:'KG',subject:'Blue whale',caption:'Weight of the heart alone',mode:'stat',emoji:'🐋'},
+  {icon:'🦐',v:'23',u:'KM/H',subject:'Mantis shrimp',caption:'Claw-strike speed underwater',mode:'speed',emoji:'🦐'},
+  {icon:'🦅',v:'3.5',u:'KM',subject:'Wandering albatross',caption:'Wingspan reach compared to a jet wing',mode:'compare',emoji:'🦅'},
+  {icon:'🐦',v:'70000',u:'KM',subject:'Arctic tern',caption:'Round-trip migration every year',mode:'distance',emoji:'🐦'},
+  {icon:'🐢',v:'60',u:'YEARS',subject:'Sea turtle',caption:'Age at first return to natal beach',mode:'timeline',emoji:'🐢'},
+  {icon:'🪸',v:'50',u:'%',subject:'Coral reefs',caption:'Live coral lost since 1950, global average',mode:'threat',emoji:'🪸'},
+  {icon:'🐙',v:'9',u:'KG',subject:'Octopus',caption:'Two-thirds of neurons sit in the arms',mode:'anatomy',emoji:'🐙'},
+  {icon:'🐳',v:'45',u:'KG',subject:'Orca',caption:'Daily food intake while hunting seals',mode:'food',emoji:'🐳'},
+  {icon:'🪼',v:'0',u:'YEARS',subject:'Immortal jellyfish',caption:'Can reset its own cells back to youth',mode:'stat',emoji:'🪼'}
+];
+function renderLibraryGrid(){
+  document.getElementById('libraryGrid').innerHTML=LIBRARY.map(t=>`
+    <div class="gcard">
+      <div class="gthumb"><b>${t.v} <span>${t.u}</span></b></div>
+      <div class="gbody">
+        <h4>${t.icon} ${t.subject}</h4><p>${t.caption}</p>
+        <div class="btnrow"><button class="primary" onclick='useTemplate(${JSON.stringify(t).replace(/'/g,"&apos;")})'>Open in builder</button></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------------- settings ---------------- */
+function getSettings(){ try{return JSON.parse(localStorage.getItem('wg_settings')||'{}')}catch(e){return {}} }
+function saveSettings(){
+  const s={defaultPreset:document.getElementById('defaultPreset').value, animOn};
+  localStorage.setItem('wg_settings',JSON.stringify(s));
+}
+function toggleAnim(){
+  animOn=!animOn;
+  document.getElementById('animToggle').classList.toggle('on',animOn);
+  document.querySelector('.rec i').style.animationPlayState = animOn ? 'running':'paused';
+  saveSettings();
+}
+function resetAppData(){
+  if(!confirm('This clears saved scenes and settings on this device. Continue?')) return;
+  localStorage.removeItem('wg_scenes'); localStorage.removeItem('wg_settings');
+  renderScenesGrid(); loadInitialSettings();
+}
+function loadInitialSettings(){
+  const s=getSettings();
+  document.getElementById('defaultPreset').value = s.defaultPreset || 'cinematic';
+  animOn = s.animOn !== false;
+  document.getElementById('animToggle').classList.toggle('on',animOn);
+}
+
+/* ---------------- init ---------------- */
+loadInitialSettings();
+styleCanvas(getSettings().defaultPreset||'cinematic');
+render();
+</script>
+</body>
+</html>
